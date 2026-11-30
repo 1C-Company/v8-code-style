@@ -74,8 +74,6 @@ public class LocalizationFormNstrCheck
 {
     private static final String CHECK_ID = "nstr-form-localization"; //$NON-NLS-1$
 
-    private static final String STRING_TYPE_NAME = IEObjectTypeNames.STRING;
-
     @Override
     public String getCheckId()
     {
@@ -85,8 +83,8 @@ public class LocalizationFormNstrCheck
     @Override
     protected void configureCheck(CheckConfigurer builder)
     {
-        builder.title(Messages.LocalizationNstrCheck_Title)
-            .description(Messages.LocalizationNstrCheck_Description)
+        builder.title(Messages.LocalizationFormNstrCheck_Title)
+            .description(Messages.LocalizationFormNstrCheck_Description)
             .complexity(CheckComplexity.NORMAL)
             .severity(IssueSeverity.MINOR)
             .issueType(IssueType.CODE_STYLE)
@@ -209,7 +207,7 @@ public class LocalizationFormNstrCheck
         }
         for (TypeItem type : description.getTypes())
         {
-            if (STRING_TYPE_NAME.equalsIgnoreCase(McoreUtil.getTypeName(type)))
+            if (IEObjectTypeNames.STRING.equalsIgnoreCase(McoreUtil.getTypeName(type)))
             {
                 return true;
             }
@@ -236,7 +234,7 @@ public class LocalizationFormNstrCheck
             }
             if (isUnlocalizedString(statement.getRight(), assignments, new HashSet<>()) && reported.add(statement))
             {
-                resultAcceptor.addIssue(Messages.LocalizationNstrCheck_Issue, statement);
+                resultAcceptor.addIssue(Messages.LocalizationFormNstrCheck_Issue, statement);
             }
         }
     }
