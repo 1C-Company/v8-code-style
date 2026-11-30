@@ -587,7 +587,7 @@ final class Messages
     public static String VariableNameInvalidCheck_variable_name_is_invalid;
     public static String VariableNameInvalidCheck_variable_name_must_start_with_a_capital_letter;
     public static String VariableNameInvalidCheck_variable_name_starts_with_an_underline;
-    
+
     public static String OverridableModuleOnlyExportMethodsCheck_Title;
     public static String OverridableModuleOnlyExportMethodsCheck_Description;
     public static String OverridableModuleOnlyExportMethodsCheck_Procedure_Issue;
@@ -611,7 +611,11 @@ final class Messages
     public static String NotifyCallAfterObjectChange_Title;
     public static String NotifyCallAfterObjectChange_Description;
     public static String NotifyCallAfterObjectChange_Issue;
-        
+
+    public static String StringConcatenationInLoopCheck_Title;
+    public static String StringConcatenationInLoopCheck_Description;
+    public static String StringConcatenationInLoopCheck_Issue;
+
     static
     {
         // initialize resource bundle
