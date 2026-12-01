@@ -171,6 +171,11 @@ final class Messages
 
     public static String ExtensionMethodVisibleModeCheck_Title;
 
+    public static String FormPictureFromFileCheck_Title;
+
+    public static String FormPictureFromFileCheck_Description;
+
+    public static String FormPictureFromFileCheck_Issue;
     public static String FindRowServerCheck_Description;
 
     public static String FindRowServerCheck_Title;
