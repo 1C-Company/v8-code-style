@@ -16,8 +16,10 @@ package com.e1c.v8codestyle.bsl.check;
 import static com._1c.g5.v8.dt.bsl.model.BslPackage.Literals.LOOP_STATEMENT;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Set;
+import java.util.function.Consumer;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.xtext.EcoreUtil2;
@@ -86,20 +88,30 @@ public class StringConcatenationInLoopCheck
     {
         LoopStatement loopStatement = (LoopStatement)object;
 
+        Set<String> skippedVariableNames = new HashSet<>();
+        List<Result> results = new ArrayList<>();
+
         BlockProcessor processor = new BlockProcessor(loopStatement.getStatements(), (simple) -> {
-            if (EcoreUtil2.getContainerOfType(simple, LoopStatement.class) != loopStatement)
+            if (EcoreUtil2.getContainerOfType(simple, LoopStatement.class) != loopStatement
+                || !(simple.getLeft() instanceof StaticFeatureAccess variable) || variable.getName() == null)
             {
-                return false;
+                return;
             }
 
-            return simple.getLeft() instanceof StaticFeatureAccess variable && variable.getName() != null
-                && simple.getRight() instanceof BinaryExpression right
-                && isConcatenationWithVariable(right, variable.getName());
+            if (simple.getRight() instanceof BinaryExpression right
+                && isConcatenationWithVariable(right, variable.getName()))
+            {
+                results.add(new Result(variable.getName().toLowerCase(), simple)); // this is the string accumulating
+                return;
+            }
+
+            skippedVariableNames.add(variable.getName().toLowerCase());
         });
         processor.process();
 
-        processor.result
-            .forEach(simple -> resultAcceptor.addIssue(Messages.StringConcatenationInLoopCheck_Issue, simple));
+        results.stream()
+            .filter(result -> !skippedVariableNames.contains(result.variableName()))
+            .forEach(result -> resultAcceptor.addIssue(Messages.StringConcatenationInLoopCheck_Issue, result.simple()));
     }
 
     private boolean isConcatenationWithVariable(BinaryExpression binaryExpression, String variableName)
@@ -112,12 +124,12 @@ public class StringConcatenationInLoopCheck
         Expression left = binaryExpression.getLeft();
         Expression right = binaryExpression.getRight();
 
-        if (!isString(left) && !isString(right))
+        if (!containsVariable(left, variableName) && !containsVariable(right, variableName))
         {
             return false;
         }
 
-        return containsVariable(left, variableName) || containsVariable(right, variableName);
+        return isString(left) || isString(right);
     }
 
     private static boolean containsVariable(Expression expression, String variableName)
@@ -152,23 +164,23 @@ public class StringConcatenationInLoopCheck
     private static class BlockProcessor
         extends AbstractBlockProcessor
     {
-        final Predicate<SimpleStatement> callBack;
-        final List<SimpleStatement> result = new ArrayList<>();
+        private final Consumer<SimpleStatement> callback;
 
-        public BlockProcessor(List<Statement> statements, Predicate<SimpleStatement> callBack)
+        public BlockProcessor(List<Statement> statements, Consumer<SimpleStatement> callback)
         {
-            this.callBack = callBack;
+            this.callback = callback;
             super(statements);
         }
 
         @Override
         protected void doProcessInternal(SimpleStatement stat)
         {
-            if (callBack.test(stat))
-            {
-                result.add(stat);
-            }
+            callback.accept(stat);
             super.doProcessInternal(stat);
         }
+    }
+
+    private record Result(String variableName, SimpleStatement simple)
+    {
     }
 }

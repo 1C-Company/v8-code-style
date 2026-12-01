@@ -153,6 +153,94 @@ public class StringConcatenationInLoopCheckTest
     }
 
     @Test
+    public void testNoErrorAssignmentInLoop() throws Exception
+    {
+        String bsl = """
+            Str = "";
+            While True Do
+                Str = "b";
+                Str = Str + "hel";
+            EndDo;
+            """;
+        loadProcedureCode(bsl);
+        assertMarkersEqualErrorComments();
+    }
+
+    @Test
+    public void testNoErrorResetAfterConcat() throws Exception
+    {
+        String bsl = """
+            Str = "";
+            While True Do
+                Str = Str + "a";
+                Str = "";
+            EndDo;
+            """;
+        loadProcedureCode(bsl);
+        assertMarkersEqualErrorComments();
+    }
+
+    @Test
+    public void testErrorConcatWithOtherVariableReset() throws Exception
+    {
+        String bsl = """
+            Str = "";
+            While True Do
+                Str = Str + "a"; // error
+                Other = "x";
+            EndDo;
+            """;
+        loadProcedureCode(bsl);
+        assertMarkersEqualErrorComments();
+    }
+
+    @Test
+    public void testErrorConcatInSubLoopWithResetInOuterLoop() throws Exception
+    {
+        String bsl = """
+            Str = "";
+            While True Do
+                Str = "b";
+                While True Do
+                    Str = Str + "a"; // error
+                EndDo;
+            EndDo;
+            """;
+        loadProcedureCode(bsl);
+        assertMarkersEqualErrorComments();
+    }
+
+    @Test
+    public void testNoErrorResetInIf() throws Exception
+    {
+        String bsl = """
+            Str = "";
+            While True Do
+                If True Then
+                    Str = "";
+                EndIf;
+                Str = Str + "a";
+            EndDo;
+            """;
+        loadProcedureCode(bsl);
+        assertMarkersEqualErrorComments();
+    }
+
+    @Test
+    public void testNoErrorResetCaseInsensitive() throws Exception
+    {
+        String bsl = """
+            STR = "";
+            While True Do
+                STR = "b";
+                str = str + "a";
+            EndDo;
+            """;
+        loadProcedureCode(bsl);
+        assertMarkersEqualErrorComments();
+    }
+
+    @Test
     public void testNoErrorConcatOutsideLoop() throws Exception
     {
         String bsl = """
