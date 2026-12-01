@@ -50,8 +50,7 @@ import com._1c.g5.v8.dt.bsl.model.util.BslUtil;
  */
 public abstract class AbstractBlockProcessor
 {
-
-    protected final Block block;
+    protected final List<? extends Statement> statements;
 
     /**
      * Initialize with {@link Block}.
@@ -60,7 +59,17 @@ public abstract class AbstractBlockProcessor
      */
     public AbstractBlockProcessor(Block block)
     {
-        this.block = block;
+        this.statements = block.allStatements();
+    }
+
+    /**
+     * Initialize with statements list.
+     * 
+     * @param stats the list of statement, cannot be {@code null}
+     */
+    public AbstractBlockProcessor(List<? extends Statement> statements)
+    {
+        this.statements = statements;
     }
 
     /**
@@ -68,7 +77,7 @@ public abstract class AbstractBlockProcessor
      */
     public void process()
     {
-        doProcessInternal(block.allStatements());
+        doProcessInternal(statements);
     }
 
     /**

@@ -15,7 +15,9 @@ package com.e1c.v8codestyle.bsl.check;
 
 import static com._1c.g5.v8.dt.bsl.model.BslPackage.Literals.LOOP_STATEMENT;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.xtext.EcoreUtil2;
@@ -25,6 +27,7 @@ import com._1c.g5.v8.dt.bsl.model.BinaryOperation;
 import com._1c.g5.v8.dt.bsl.model.Expression;
 import com._1c.g5.v8.dt.bsl.model.LoopStatement;
 import com._1c.g5.v8.dt.bsl.model.SimpleStatement;
+import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.StaticFeatureAccess;
 import com._1c.g5.v8.dt.bsl.resource.TypesComputer;
 import com._1c.g5.v8.dt.mcore.Environmental;
@@ -36,6 +39,7 @@ import com.e1c.g5.v8.dt.check.ICheckParameters;
 import com.e1c.g5.v8.dt.check.components.BasicCheck;
 import com.e1c.g5.v8.dt.check.settings.IssueSeverity;
 import com.e1c.g5.v8.dt.check.settings.IssueType;
+import com.e1c.v8codestyle.bsl.AbstractBlockProcessor;
 import com.e1c.v8codestyle.check.StandardCheckExtension;
 import com.e1c.v8codestyle.internal.bsl.BslPlugin;
 import com.google.inject.Inject;
@@ -82,27 +86,20 @@ public class StringConcatenationInLoopCheck
     {
         LoopStatement loopStatement = (LoopStatement)object;
 
-        List<SimpleStatement> simples = EcoreUtil2.getAllContentsOfType(loopStatement, SimpleStatement.class);
-
-        for (SimpleStatement simple : simples)
-        {
-            if (monitor.isCanceled())
-            {
-                return;
-            }
-
+        BlockProcessor processor = new BlockProcessor(loopStatement.getStatements(), (simple) -> {
             if (EcoreUtil2.getContainerOfType(simple, LoopStatement.class) != loopStatement)
             {
-                continue;
+                return false;
             }
 
-            if (simple.getLeft() instanceof StaticFeatureAccess variable && variable.getName() != null
+            return simple.getLeft() instanceof StaticFeatureAccess variable && variable.getName() != null
                 && simple.getRight() instanceof BinaryExpression right
-                && isConcatenationWithVariable(right, variable.getName()))
-            {
-                resultAcceptor.addIssue(Messages.StringConcatenationInLoopCheck_Issue, simple);
-            }
-        }
+                && isConcatenationWithVariable(right, variable.getName());
+        });
+        processor.process();
+
+        processor.result
+            .forEach(simple -> resultAcceptor.addIssue(Messages.StringConcatenationInLoopCheck_Issue, simple));
     }
 
     private boolean isConcatenationWithVariable(BinaryExpression binaryExpression, String variableName)
@@ -150,5 +147,28 @@ public class StringConcatenationInLoopCheck
 
         List<TypeItem> types = typesComputer.computeTypes(expression, envs);
         return types.stream().anyMatch(type -> IEObjectTypeNames.STRING.equals(type.getName()));
+    }
+
+    private static class BlockProcessor
+        extends AbstractBlockProcessor
+    {
+        final Predicate<SimpleStatement> callBack;
+        final List<SimpleStatement> result = new ArrayList<>();
+
+        public BlockProcessor(List<Statement> statements, Predicate<SimpleStatement> callBack)
+        {
+            this.callBack = callBack;
+            super(statements);
+        }
+
+        @Override
+        protected void doProcessInternal(SimpleStatement stat)
+        {
+            if (callBack.test(stat))
+            {
+                result.add(stat);
+            }
+            super.doProcessInternal(stat);
+        }
     }
 }
