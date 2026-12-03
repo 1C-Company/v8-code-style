@@ -42,6 +42,7 @@ import com._1c.g5.v8.dt.core.platform.IResourceLookup;
 import com._1c.g5.v8.dt.core.platform.IV8Project;
 import com._1c.g5.v8.dt.core.platform.IV8ProjectManager;
 import com._1c.g5.v8.dt.mcore.Environmental;
+import com._1c.g5.v8.dt.mcore.Property;
 import com._1c.g5.v8.dt.mcore.TypeItem;
 import com._1c.g5.v8.dt.mcore.util.Environments;
 import com._1c.g5.v8.dt.mcore.util.McoreUtil;
@@ -186,7 +187,7 @@ public class SimpleStatementTypeCheck
 
             for (FeatureEntry feature : features)
             {
-                if (feature.getFeature() instanceof ImplicitVariable)
+                if (feature.getFeature() instanceof ImplicitVariable || feature.getFeature() instanceof Property)
                 {
                     return true;
                 }
