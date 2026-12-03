@@ -17,8 +17,6 @@ import static com._1c.g5.v8.dt.bsl.model.BslPackage.Literals.SIMPLE_STATEMENT;
 import java.text.MessageFormat;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -42,8 +40,8 @@ import com._1c.g5.v8.dt.core.platform.IResourceLookup;
 import com._1c.g5.v8.dt.core.platform.IV8Project;
 import com._1c.g5.v8.dt.core.platform.IV8ProjectManager;
 import com._1c.g5.v8.dt.mcore.Environmental;
-import com._1c.g5.v8.dt.mcore.Property;
 import com._1c.g5.v8.dt.mcore.TypeItem;
+import com._1c.g5.v8.dt.mcore.TypeSet;
 import com._1c.g5.v8.dt.mcore.util.Environments;
 import com._1c.g5.v8.dt.mcore.util.McoreUtil;
 import com._1c.g5.v8.dt.platform.IEObjectTypeNames;
@@ -180,21 +178,21 @@ public class SimpleStatementTypeCheck
 
     private boolean isImplicitVariableSource(Expression expression, Environments actualEnvs)
     {
-        if (expression instanceof StaticFeatureAccess)
+        if (!(expression instanceof StaticFeatureAccess))
         {
-            List<FeatureEntry> features =
-                dynamicFeatureAccessComputer.resolveObject((FeatureAccess)expression, actualEnvs);
-
-            for (FeatureEntry feature : features)
-            {
-                if (feature.getFeature() instanceof ImplicitVariable || feature.getFeature() instanceof Property)
-                {
-                    return true;
-                }
-            }
             return false;
         }
-        return true;
+
+        List<FeatureEntry> features = dynamicFeatureAccessComputer.resolveObject((FeatureAccess)expression, actualEnvs);
+
+        for (FeatureEntry feature : features)
+        {
+            if (feature.getFeature() instanceof ImplicitVariable)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean hasTypeIntersection(List<TypeItem> source, List<TypeItem> target, EObject context,
@@ -205,17 +203,34 @@ public class SimpleStatementTypeCheck
             return false;
         }
 
-        if (canResetToUndefined)
+        List<TypeItem> sourceRest = withoutUndefined(source);
+        List<TypeItem> targetRest = withoutUndefined(target);
+
+        boolean sourceHasUndefined = sourceRest.size() != source.size();
+
+        if (targetRest.isEmpty())
         {
-            Set<String> targetNames =
-                target.stream().map(McoreUtil::getTypeName).filter(Objects::nonNull).collect(Collectors.toSet());
-            if (targetNames.contains(IEObjectTypeNames.UNDEFINED) && targetNames.size() == 1)
+            boolean leftIsComposite = hasMultipleTypesOrIsComposite(sourceRest);
+            if (canResetToUndefined || sourceHasUndefined || leftIsComposite)
             {
                 return true;
             }
+            return intersectTypeItem(source, target, context);
         }
 
         return intersectTypeItem(source, target, context);
+    }
+
+    private static List<TypeItem> withoutUndefined(List<TypeItem> types)
+    {
+        return types.stream()
+            .filter(type -> !IEObjectTypeNames.UNDEFINED.equals(McoreUtil.getTypeName(type)))
+            .collect(Collectors.toList());
+    }
+
+    private static boolean hasMultipleTypesOrIsComposite(List<TypeItem> types)
+    {
+        return types.size() > 1 || types.stream().anyMatch(TypeSet.class::isInstance);
     }
 
     private String getTypesPresentation(List<TypeItem> types, boolean isRussian)
