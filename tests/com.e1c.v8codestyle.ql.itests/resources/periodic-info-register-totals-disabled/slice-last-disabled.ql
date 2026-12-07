@@ -1,0 +1,1 @@
+SELECT * FROM InformationRegister.LastSliceDisabled.SliceLast() AS LastSlice

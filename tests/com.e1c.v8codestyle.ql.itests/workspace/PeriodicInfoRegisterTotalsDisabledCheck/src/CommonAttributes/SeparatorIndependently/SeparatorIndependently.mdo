@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonAttribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="7c1e0001-0001-4a01-8a01-000000000001">
+  <name>SeparatorIndependently</name>
+  <synonym>
+    <key>en</key>
+    <value>SeparatorIndependently</value>
+  </synonym>
+  <type>
+    <types>Number</types>
+    <numberQualifiers>
+      <precision>4</precision>
+      <nonNegative>true</nonNegative>
+    </numberQualifiers>
+  </type>
+  <minValue xsi:type="core:UndefinedValue"/>
+  <maxValue xsi:type="core:UndefinedValue"/>
+  <fillValue xsi:type="core:NumberValue">
+    <value>0</value>
+  </fillValue>
+  <content>
+    <metadata>InformationRegister.LastSliceDisabled</metadata>
+    <use>Use</use>
+  </content>
+  <content>
+    <metadata>InformationRegister.LastSliceEnabled</metadata>
+    <use>Use</use>
+  </content>
+  <content>
+    <metadata>InformationRegister.FirstSliceDisabled</metadata>
+    <use>Use</use>
+  </content>
+  <content>
+    <metadata>InformationRegister.FirstSliceEnabled</metadata>
+    <use>Use</use>
+  </content>
+  <autoUse>DontUse</autoUse>
+  <separatedDataUse>Independently</separatedDataUse>
+  <usersSeparation>DontUse</usersSeparation>
+  <authenticationSeparation>DontUse</authenticationSeparation>
+  <configurationExtensionsSeparation>DontUse</configurationExtensionsSeparation>
+  <fullTextSearch>Use</fullTextSearch>
+</mdclass:CommonAttribute>
