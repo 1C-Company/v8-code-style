@@ -32,7 +32,6 @@ import com._1c.g5.v8.dt.metadata.mdclass.Configuration;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegister;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegisterAttribute;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegisterDimension;
-import com._1c.g5.v8.dt.ql.model.AbstractQuerySchemaTable;
 import com._1c.g5.v8.dt.ql.model.CommonExpression;
 import com._1c.g5.v8.dt.ql.model.EmptyExpression;
 import com._1c.g5.v8.dt.ql.model.QlPackage;
@@ -49,7 +48,8 @@ import com.e1c.v8codestyle.internal.ql.CorePlugin;
 import com.google.inject.Inject;
 
 /**
- *
+ * Checks that SliceLast/SliceFirst totals are enabled for periodic information registers
+ * 
  * @author Artem Samohvalov
  */
 public class PeriodicInfoRegisterTotalsDisabledCheck
@@ -151,15 +151,16 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
             return false;
 
         if (!isFilledParameter(filter))
-            return true;
+            return false;
 
-        for (EObject mdObject : getMdObjectsFromFilter(filter))
+        List<EObject> mdObjects = getMdObjectsFromFilter(filter);
+        if (mdObjects.isEmpty())
+            return false;
+
+        for (EObject mdObject : mdObjects)
         {
-            if (mdObject instanceof AbstractQuerySchemaTable)
-                continue;
-
             if (!mdObject.eContainer().equals(informationRegister))
-                return true;
+                return false;
 
             if (mdObject instanceof InformationRegisterDimension)
                 continue;
@@ -168,16 +169,13 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
             {
                 Optional<CommonAttribute> commonAttribute = getCommonAttribute(registerAttribute);
                 if (commonAttribute.isPresent() && commonAttribute.get()
-                    .getSeparatedDataUse() != CommonAttributeSeparatedDataUse.INDEPENDENTLY_AND_SIMULTANEOUSLY)
-                    return true;
-
-                continue;
+                    .getSeparatedDataUse() == CommonAttributeSeparatedDataUse.INDEPENDENTLY_AND_SIMULTANEOUSLY)
+                    continue;
             }
-
-            return true;
+            return false;
         }
 
-        return false;
+        return true;
     }
 
     private boolean isFilledParameter(QuerySchemaTableParameter parameter)
