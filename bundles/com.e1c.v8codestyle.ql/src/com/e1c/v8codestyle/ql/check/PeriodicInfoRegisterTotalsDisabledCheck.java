@@ -21,6 +21,8 @@ import java.util.Optional;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.xtext.nodemodel.INode;
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
 import com._1c.g5.v8.dt.core.platform.IConfigurationProvider;
 import com._1c.g5.v8.dt.metadata.dbview.DbViewElement;
@@ -32,6 +34,7 @@ import com._1c.g5.v8.dt.metadata.mdclass.Configuration;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegister;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegisterAttribute;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegisterDimension;
+import com._1c.g5.v8.dt.ql.model.AbstractQuerySchemaTable;
 import com._1c.g5.v8.dt.ql.model.CommonExpression;
 import com._1c.g5.v8.dt.ql.model.EmptyExpression;
 import com._1c.g5.v8.dt.ql.model.QlPackage;
@@ -180,8 +183,14 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
 
     private boolean isFilledParameter(QuerySchemaTableParameter parameter)
     {
-        return parameter != null && parameter.getExpression() != null
-            && !(parameter.getExpression().getExpression() instanceof EmptyExpression);
+        if (parameter == null || parameter.getExpression() == null)
+            return false;
+
+        if (!(parameter.getExpression().getExpression() instanceof EmptyExpression))
+            return true;
+
+        INode node = NodeModelUtils.findActualNodeFor(parameter);
+        return node != null && node.getText().indexOf('{') >= 0;
     }
 
     private List<EObject> getMdObjectsFromFilter(QuerySchemaTableParameter filter)
@@ -195,6 +204,8 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
         for (TreeIterator<EObject> it = filter.getExpression().eAllContents(); it.hasNext();)
         {
             EObject child = it.next();
+            if (child instanceof AbstractQuerySchemaTable)
+                return List.of();
 
             if (child instanceof CommonExpression expression)
             {
@@ -204,9 +215,9 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
                     objects.add(dbViewElement.getMdObject());
                 }
                 else if (expression.getItemDbView() instanceof DbViewFieldDef dbViewFieldDef
-                    && dbViewFieldDef.getPresentationSource() != null)
+                    && dbViewFieldDef.getMdObject() != null)
                 {
-                    objects.add(dbViewFieldDef.getPresentationSource());
+                    objects.add(dbViewFieldDef.getMdObject());
                 }
             }
         }

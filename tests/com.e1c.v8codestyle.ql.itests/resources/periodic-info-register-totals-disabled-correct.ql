@@ -46,14 +46,25 @@ FROM
 SELECT
     Slice.Code
 FROM 
-	InformationRegister.LastSliceDisabled.SliceLast(, Code = &Code AND Amount = &Amount);
+	InformationRegister.LastSliceDisabled.SliceLast(, Code = &Code AND Amount = &Amount) AS Slice;
 
 SELECT
     Slice.Code
 FROM 
-	InformationRegister.LastSliceDisabled.SliceLast(, Code IN (SELECT T.Code FROM InformationRegister.LastSliceDisabled AS T));
+	InformationRegister.LastSliceDisabled.SliceLast(, Code IN (SELECT T.Code FROM InformationRegister.LastSliceDisabled AS T)) AS Slice;
 
 SELECT
     Slice.Code
 FROM 
-	InformationRegister.LastSliceDisabled.SliceLast(, Currency.Rate = &Rate);
+	InformationRegister.LastSliceDisabled.SliceLast(, Code IN (SELECT Code FROM InformationRegister.LastSliceDisabled)) AS Slice;
+	
+SELECT
+    Slice.Code
+FROM
+    InformationRegister.LastSliceDisabled.SliceLast({(&Period)}, Code = &Code) AS Slice;
+	
+
+SELECT
+    Slice.Code
+FROM 
+	InformationRegister.LastSliceDisabled.SliceLast(, Currency.Rate = &Rate) AS Slice;
