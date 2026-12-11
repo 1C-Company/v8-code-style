@@ -51,6 +51,13 @@ final class Messages
     public static String VirtualTableFiltersCheck_description;
     public static String VirtualTableFiltersCheck_Filter__0_for_virtual_table__1__should_be_in_parameters;
     public static String VirtualTableFiltersCheck_title;
+
+    public static String PeriodicInfoRegisterTotalsNotEnabledCheck_Title;
+    public static String PeriodicInfoRegisterTotalsNotEnabledCheck_Description;
+    public static String PeriodicInfoRegisterTotalsNotEnabledCheck_IssueSliceFirst;
+    public static String PeriodicInfoRegisterTotalsNotEnabledCheck_IssueSliceLast;
+    public static String PeriodicInfoRegisterTotalsNotEnabledCheck_ParameterTitle;
+
     static
     {
         // initialize resource bundle
