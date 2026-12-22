@@ -1,4 +1,4 @@
-Procedure SecondPosCall() Export // ERROR
+Procedure SecondPosCall() Export
 
 	A = 1;
 	CommonUse.OnStartScheduledJobExecution();
@@ -19,23 +19,7 @@ Procedure NoScheduleReference() Export
 
 EndProcedure
 
-Procedure VariableToArgs() Export
-
-	A = 1;
-	B = 1;
-	CommonUse.OnStartScheduledJobExecution(A, B);
-
-EndProcedure
-
-Procedure DeclaredVariableNotPassed() Export // ERROR
-
-	Some1 = Metadata.ScheduledJobs.ScheduledJobEmptyMethod;
-	Some2 = 1;
-	CommonUse.OnStartScheduledJobExecution(Some1);
-
-EndProcedure
-
-Procedure CallInsideIf() Export // ERROR
+Procedure CallInsideIf() Export
 
 	If True Then
 		CommonUse.OnStartScheduledJobExecution();
@@ -43,18 +27,8 @@ Procedure CallInsideIf() Export // ERROR
 
 EndProcedure
 
-Procedure DynamicAccessVariableToArgs() Export
+Procedure FirstPosCallPL() Export
 
-	Some1 = Metadata.ScheduledJobs;
-	Some2 = 1;
-	CommonUse.OnStartScheduledJobExecution(Some1.ScheduledJobEmptyMethod, Some2);
-
-EndProcedure
-
-Procedure IndexAccessVariableToArgs() Export
-
-	Some2 = 1;
-	Some1 = new Array(1, 2);
-	CommonUse.OnStartScheduledJobExecution(Some1[0], Some2);
+	CommonCEL.OnStartScheduledJobExecution();
 
 EndProcedure

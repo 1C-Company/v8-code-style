@@ -24,6 +24,7 @@ import java.util.Set;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.naming.IQualifiedNameConverter;
 import org.eclipse.xtext.resource.IEObjectDescription;
 import org.eclipse.xtext.scoping.IScope;
@@ -31,14 +32,11 @@ import org.eclipse.xtext.scoping.IScope;
 import com._1c.g5.v8.bm.core.IBmTransaction;
 import com._1c.g5.v8.dt.bsl.common.IBslPreferences;
 import com._1c.g5.v8.dt.bsl.model.DynamicFeatureAccess;
-import com._1c.g5.v8.dt.bsl.model.EmptyStatement;
 import com._1c.g5.v8.dt.bsl.model.Expression;
 import com._1c.g5.v8.dt.bsl.model.Invocation;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Module;
 import com._1c.g5.v8.dt.bsl.model.ModuleType;
-import com._1c.g5.v8.dt.bsl.model.SimpleStatement;
-import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.StaticFeatureAccess;
 import com._1c.g5.v8.dt.core.platform.IBmModelManager;
 import com._1c.g5.v8.dt.core.platform.IResourceLookup;
@@ -56,12 +54,11 @@ import com.e1c.v8codestyle.bsl.SslConfigurationHelper;
 import com.e1c.v8codestyle.bsl.strict.check.AbstractTypeCheck;
 import com.e1c.v8codestyle.check.StandardCheckExtension;
 import com.e1c.v8codestyle.internal.bsl.BslPlugin;
-import com.e1c.v8codestyle.internal.bsl.ExpressionAccessHelper;
 import com.google.inject.Inject;
 
 /**
- * Finds common module methods used as scheduled job handlers and adds an issue if the first executable statement
- * of the method is not a call of the CommonUse.OnStartScheduledJobExecution procedure.
+ * Finds common module methods used as scheduled job handlers and adds an issue 
+ * if they do not call the CommonUse.OnStartScheduledJobExecution procedure.
  * 
  * @author Artem Samohvalov
  */
@@ -190,36 +187,11 @@ public class ScheduledJobMissingInitializationCheck
 
     private boolean hasInitCall(Method method, Map<String, Set<String>> attributes)
     {
-        Set<String> declared = new HashSet<>();
-
-        for (Statement statement : method.allStatements())
-        {
-            if (statement instanceof EmptyStatement)
-            {
-                continue;
-            }
-
-            if (statement instanceof SimpleStatement simple)
-            {
-                if (simple.getLeft() instanceof Invocation invocation)
-                {
-                    return isCheckedCall(invocation, attributes) && isDeclaredUsedInParams(declared, invocation);
-                }
-
-                if (simple.getLeft() instanceof StaticFeatureAccess staticAccess && staticAccess.getName() != null)
-                {
-                    declared.add(staticAccess.getName().toLowerCase());
-                    continue;
-                }
-            }
-
-            return false;
-        }
-
-        return false;
+        return EcoreUtil2.getAllContentsOfType(method, Invocation.class)
+            .stream()
+            .anyMatch(invocation -> isCheckedCall(invocation, attributes));
     }
 
-    @SuppressWarnings("unused") // unused key on computeIfAbsent line
     private Map<String, Set<String>> getInitCalls(ICheckParameters parameters)
     {
         Map<String, Set<String>> result = new HashMap<>();
@@ -234,9 +206,7 @@ public class ScheduledJobMissingInitializationCheck
 
                 if (parts.length >= 2)
                 {
-                    // if no key - put new element in map
-                    // then add value to the set
-                    result.computeIfAbsent(parts[parts.length - 2].toLowerCase(), key -> new HashSet<>())
+                    result.computeIfAbsent(parts[parts.length - 2].toLowerCase(), (_) -> new HashSet<>())
                         .add(parts[parts.length - 1].toLowerCase());
                 }
             }
@@ -274,31 +244,5 @@ public class ScheduledJobMissingInitializationCheck
         }
 
         return false;
-    }
-
-    private boolean isDeclaredUsedInParams(Set<String> declared, Invocation invocation)
-    {
-        if (declared.isEmpty())
-        {
-            return true;
-        }
-
-        Set<String> notUsed = new HashSet<>(declared);
-        for (Expression param : invocation.getParams())
-        {
-            String name =
-                ExpressionAccessHelper.getBaseFeatureAccess(param).map(StaticFeatureAccess::getName).orElse(null);
-            if (name != null)
-            {
-                notUsed.remove(name.toLowerCase());
-            }
-
-            if (notUsed.isEmpty())
-            {
-                return true;
-            }
-        }
-
-        return notUsed.isEmpty();
     }
 }

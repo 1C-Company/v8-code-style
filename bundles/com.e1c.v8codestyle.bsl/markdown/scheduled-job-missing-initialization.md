@@ -1,6 +1,6 @@
 # Calling the Initialization Procedure in a Scheduled Job Method
 
-If the SSL (Standard Subsystems Library) is used in the configuration, it is recommended to call the CommonUse.OnStartScheduledJobExecution() procedure at the beginning of the scheduled job method.
+If the SSL (Standard Subsystems Library) is used in the configuration, it is recommended to call the CommonUse.OnStartScheduledJobExecution() procedure in the scheduled job method.
 
 ## Incorrect
 
