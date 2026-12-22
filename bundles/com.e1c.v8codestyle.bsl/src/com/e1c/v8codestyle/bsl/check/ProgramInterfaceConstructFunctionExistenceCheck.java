@@ -22,7 +22,6 @@ import java.util.Set;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.xtext.EcoreUtil2;
 
 import com._1c.g5.v8.dt.bsl.model.Function;
 import com._1c.g5.v8.dt.bsl.model.Module;
@@ -30,7 +29,6 @@ import com._1c.g5.v8.dt.bsl.model.PreprocessorItem;
 import com._1c.g5.v8.dt.bsl.model.RegionPreprocessor;
 import com._1c.g5.v8.dt.bsl.model.util.BslUtil;
 import com._1c.g5.v8.dt.bsl.resource.TypesComputer;
-import com._1c.g5.v8.dt.mcore.Environmental;
 import com._1c.g5.v8.dt.mcore.util.Environments;
 import com._1c.g5.v8.dt.metadata.mdclass.CommonModule;
 import com.e1c.g5.v8.dt.check.CheckComplexity;
@@ -154,9 +152,7 @@ public class ProgramInterfaceConstructFunctionExistenceCheck
 
     private boolean isConstructFunction(Function function)
     {
-        Environmental environmental = EcoreUtil2.getContainerOfType(function, Environmental.class);
-        Environments environments = environmental != null ? environmental.environments() : null;
-
+        Environments environments = function.environments();
         return environments != null && typesComputer.compute(function, environments)
             .stream()
             .anyMatch(type -> type.getName() != null && CHECKED_RETURN_TYPES.contains(type.getName()));
