@@ -10,7 +10,7 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1c.v8codestyle.internal.bsl;
+package com.e1c.v8codestyle.bsl.comment.check;
 
 import java.util.ArrayList;
 import java.util.List;

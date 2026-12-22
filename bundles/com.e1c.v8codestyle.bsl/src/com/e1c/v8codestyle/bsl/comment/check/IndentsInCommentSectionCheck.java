@@ -39,7 +39,6 @@ import com.e1c.g5.v8.dt.check.settings.IssueSeverity;
 import com.e1c.g5.v8.dt.check.settings.IssueType;
 import com.e1c.v8codestyle.check.StandardCheckExtension;
 import com.e1c.v8codestyle.internal.bsl.BslPlugin;
-import com.e1c.v8codestyle.internal.bsl.DocumentationCommentIndentsHelper;
 import com.google.inject.Inject;
 
 /**
