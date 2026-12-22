@@ -5,23 +5,21 @@ When developing forms for standard configurations, only standard images and imag
 ## Noncompliant Code Example
 
 ```bsl
-Picture = New Picture("C:\Images\Print.png");
-Button.Picture = Picture;
+Items.Print.Picture = New Picture("C:\Images\Print.png");
 ```
 
 ```bsl
-Picture = New Picture(BinaryData, PictureFormat.PNG);
-Button.Picture = Picture;
+Items.Print.Picture = New Picture(BinaryData, PictureFormat.PNG);
+```
+
+```bsl
+Commands.Print.Picture = New("Picture", FileName);
 ```
 
 ## Compliant Solution
 
 ```bsl
-Button.Picture = PictureLib.Print;
-```
-
-```bsl
-Button.Picture = PredefinedValue("CommonPicture.Print");
+Items.Print.Picture = PictureLib.Print;
 ```
 
 ## See

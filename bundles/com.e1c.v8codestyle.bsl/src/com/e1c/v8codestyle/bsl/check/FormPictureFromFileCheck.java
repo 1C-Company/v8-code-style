@@ -20,13 +20,11 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.xtext.EcoreUtil2;
 
 import com._1c.g5.v8.dt.bsl.model.DynamicFeatureAccess;
+import com._1c.g5.v8.dt.bsl.model.FeatureEntry;
 import com._1c.g5.v8.dt.bsl.model.FunctionStyleCreator;
-import com._1c.g5.v8.dt.bsl.model.Module;
 import com._1c.g5.v8.dt.bsl.model.ModuleType;
 import com._1c.g5.v8.dt.bsl.model.OperatorStyleCreator;
 import com._1c.g5.v8.dt.bsl.model.SimpleStatement;
@@ -34,11 +32,9 @@ import com._1c.g5.v8.dt.bsl.model.StaticFeatureAccess;
 import com._1c.g5.v8.dt.bsl.model.StringLiteral;
 import com._1c.g5.v8.dt.form.model.Button;
 import com._1c.g5.v8.dt.form.model.FormGroup;
-import com._1c.g5.v8.dt.form.model.FormItem;
+import com._1c.g5.v8.dt.mcore.DerivedProperty;
 import com._1c.g5.v8.dt.mcore.Type;
 import com._1c.g5.v8.dt.mcore.util.McoreUtil;
-import com._1c.g5.v8.dt.metadata.mdclass.AbstractForm;
-import com._1c.g5.v8.dt.metadata.mdclass.BasicForm;
 import com.e1c.g5.v8.dt.check.CheckComplexity;
 import com.e1c.g5.v8.dt.check.ICheckParameters;
 import com.e1c.g5.v8.dt.check.components.BasicCheck;
@@ -60,7 +56,9 @@ public final class FormPictureFromFileCheck
 {
     private static final String CHECK_ID = "form-picture-from-file"; //$NON-NLS-1$
 
-    private static final Set<String> PICTURE_TYPES;
+    private static final String PICTURE_TYPE_NAME = "Picture"; //$NON-NLS-1$
+
+    private static final Set<String> PICTURE_TYPE_LITERALS;
 
     private static final Set<String> TARGET_PROPERTIES;
 
@@ -72,8 +70,8 @@ public final class FormPictureFromFileCheck
     {
         Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         names.add("Картинка"); //$NON-NLS-1$
-        names.add("Picture"); //$NON-NLS-1$
-        PICTURE_TYPES = Collections.unmodifiableSet(names);
+        names.add(PICTURE_TYPE_NAME);
+        PICTURE_TYPE_LITERALS = Collections.unmodifiableSet(names);
 
         Set<String> properties = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         properties.add("Картинка"); //$NON-NLS-1$
@@ -124,7 +122,8 @@ public final class FormPictureFromFileCheck
         if (object instanceof OperatorStyleCreator creator)
         {
             Type type = creator.getType();
-            if (type != null && !creator.getParams().isEmpty() && isPictureType(McoreUtil.getTypeName(type))
+            if (type != null && !creator.getParams().isEmpty()
+                && PICTURE_TYPE_NAME.equalsIgnoreCase(McoreUtil.getTypeName(type))
                 && isAssignedToInterfaceItem(creator))
             {
                 resultAceptor.addIssue(Messages.FormPictureFromFileCheck_Issue, object);
@@ -132,38 +131,29 @@ public final class FormPictureFromFileCheck
         }
         else if (object instanceof FunctionStyleCreator creator && creator.getParamsExpression() != null
             && creator.getTypeNameExpression() instanceof StringLiteral literal && literal.lines(true).size() == 1
-            && isPictureType(literal.lines(true).get(0)) && isAssignedToInterfaceItem(creator))
+            && PICTURE_TYPE_LITERALS.contains(literal.lines(true).get(0)) && isAssignedToInterfaceItem(creator))
         {
             resultAceptor.addIssue(Messages.FormPictureFromFileCheck_Issue, object);
         }
-    }
-
-    private boolean isPictureType(String typeName)
-    {
-        return typeName != null && PICTURE_TYPES.contains(typeName);
     }
 
     private boolean isAssignedToInterfaceItem(EObject creator)
     {
         if (!(creator.eContainer() instanceof SimpleStatement statement) || statement.getRight() != creator
             || !(statement.getLeft() instanceof DynamicFeatureAccess access) || access.getName() == null
-            || !TARGET_PROPERTIES.contains(access.getName()))
+            || !TARGET_PROPERTIES.contains(access.getName())
+            || !(access.getSource() instanceof DynamicFeatureAccess owner))
         {
             return false;
         }
 
-        EObject source = access.getSource();
-        String itemName = null;
-        while (source instanceof DynamicFeatureAccess owner)
+        EObject source = owner;
+        while (source instanceof DynamicFeatureAccess dynamic)
         {
-            if (itemName == null)
-            {
-                itemName = owner.getName();
-            }
-            source = owner.getSource();
+            source = dynamic.getSource();
         }
 
-        if (itemName == null || !(source instanceof StaticFeatureAccess root) || root.getName() == null)
+        if (!(source instanceof StaticFeatureAccess root) || root.getName() == null)
         {
             return false;
         }
@@ -175,34 +165,15 @@ public final class FormPictureFromFileCheck
 
         if (ITEMS_ROOTS.contains(root.getName()))
         {
-            FormItem item = findFormItem(creator, itemName);
-            return item instanceof Button || item instanceof FormGroup;
-        }
-        return false;
-    }
-
-    private FormItem findFormItem(EObject context, String itemName)
-    {
-        Module module = EcoreUtil2.getContainerOfType(context, Module.class);
-        if (module == null || !(module.getOwner() instanceof BasicForm basicForm))
-        {
-            return null;
-        }
-
-        AbstractForm form = basicForm.getForm();
-        if (form == null)
-        {
-            return null;
-        }
-
-        TreeIterator<EObject> contents = form.eAllContents();
-        while (contents.hasNext())
-        {
-            if (contents.next() instanceof FormItem item && itemName.equalsIgnoreCase(item.getName()))
+            for (FeatureEntry entry : owner.getFeatureEntries())
             {
-                return item;
+                if (entry.getFeature() instanceof DerivedProperty property
+                    && (property.getSource() instanceof Button || property.getSource() instanceof FormGroup))
+                {
+                    return true;
+                }
             }
         }
-        return null;
+        return false;
     }
 }

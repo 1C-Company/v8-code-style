@@ -13,11 +13,19 @@
 package com.e1c.v8codestyle.bsl.check.itests;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.io.InputStream;
 import java.util.List;
-import java.util.stream.Collectors;
 
+import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.OperationCanceledException;
+import org.eclipse.core.runtime.jobs.Job;
 import org.junit.Test;
 
 import com._1c.g5.v8.dt.validation.marker.Marker;
@@ -35,6 +43,14 @@ public class FormPictureFromFileCheckTest
     private static final String PROJECT_NAME = "CommonForm"; //$NON-NLS-1$
 
     private static final String COMMON_FORM_FILE_NAME = "/src/CommonForms/Form/Module.bsl"; //$NON-NLS-1$
+
+    private static final String FORM_FILE_NAME = "/src/CommonForms/Form/Form.form"; //$NON-NLS-1$
+
+    private static final String EXTENDED_RESOURCE = FOLDER_RESOURCE + "form-picture-from-file2.bsl"; //$NON-NLS-1$
+
+    private static final String EXTENDED_FORM_RESOURCE = FOLDER_RESOURCE + "form-picture-from-file2.form"; //$NON-NLS-1$
+
+    private static final int COMPLIANT_PROCEDURE_FIRST_LINE = 12;
 
     public FormPictureFromFileCheckTest()
     {
@@ -66,12 +82,7 @@ public class FormPictureFromFileCheckTest
 
         List<Marker> markers = getModuleMarkers();
         assertEquals(3, markers.size());
-        List<Integer> errorLines = markers.stream()
-            .map(marker -> marker.getExtraInfo().get(StandardExtraInfo.TEXT_LINE))
-            .map(Integer.class::cast)
-            .sorted()
-            .collect(Collectors.toList());
-        assertEquals(List.of(3, 4, 5), errorLines);
+        assertEquals(List.of(3, 4, 5), getErrorLines());
     }
 
     /**
@@ -86,5 +97,118 @@ public class FormPictureFromFileCheckTest
 
         List<Marker> markers = getModuleMarkers();
         assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Picture created from a file name and from binary data, assigned to a button, a group and a command,
+     * in function style and in operator style, in Russian and in English.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testPictureFromFileExtended() throws Exception
+    {
+        updateExtendedModule();
+
+        assertEquals(List.of(4, 5, 6, 7, 8), getErrorLines());
+    }
+
+    /**
+     * Operator style constructor {@code Новый Картинка(...)} is reported for a button, a group and a command.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testOperatorStyleCreator() throws Exception
+    {
+        updateExtendedModule();
+
+        List<Integer> errorLines = getErrorLines();
+        assertTrue(errorLines.contains(4));
+        assertTrue(errorLines.contains(5));
+        assertTrue(errorLines.contains(6));
+    }
+
+    /**
+     * Function style constructor {@code Новый("Картинка", ...)}: the type name is taken from a string literal
+     * and can be written in Russian.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testFunctionStyleCreator() throws Exception
+    {
+        updateExtendedModule();
+
+        assertTrue(getErrorLines().contains(7));
+    }
+
+    /**
+     * Constructor with English names ({@code Items.Print.Picture = New Picture(...)}) is reported.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testEnglishNames() throws Exception
+    {
+        updateExtendedModule();
+
+        assertTrue(getErrorLines().contains(8));
+    }
+
+    /**
+     * Standard pictures, an empty picture, an item that is not a button or a group, a variable and
+     * a structure are not reported.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testCompliantProcedureIsNotReported() throws Exception
+    {
+        updateExtendedModule();
+
+        assertFalse(getErrorLines().stream().anyMatch(line -> line >= COMPLIANT_PROCEDURE_FIRST_LINE));
+    }
+
+    /**
+     * Replaces the form with the one that has the items used in the extended module,
+     * then replaces the module and waits until validation finished.
+     *
+     * @throws Exception the exception
+     */
+    private void updateExtendedModule() throws Exception
+    {
+        updateFormFile(EXTENDED_FORM_RESOURCE);
+        updateModule(EXTENDED_RESOURCE);
+    }
+
+    private void updateFormFile(String pathToResource) throws Exception
+    {
+        IProject project = getProject().getWorkspaceProject();
+        IFile file = project.getFile(FORM_FILE_NAME);
+        try (InputStream in = getClass().getResourceAsStream(pathToResource))
+        {
+            file.setContents(in, true, true, new NullProgressMonitor());
+        }
+        project.refreshLocal(IResource.DEPTH_INFINITE, new NullProgressMonitor());
+        try
+        {
+            Job.getJobManager().join(ResourcesPlugin.FAMILY_AUTO_BUILD, null);
+            Job.getJobManager().join(ResourcesPlugin.FAMILY_MANUAL_BUILD, null);
+        }
+        catch (OperationCanceledException | InterruptedException e)
+        {
+            throw new IllegalStateException("Cannot update file:" + file.toString(), e); //$NON-NLS-1$
+        }
+        waitForDD(getProject());
+    }
+
+    private List<Integer> getErrorLines()
+    {
+        return getModuleMarkers().stream()
+            .map(marker -> marker.getExtraInfo().get(StandardExtraInfo.TEXT_LINE))
+            .map(Integer.class::cast)
+            .sorted()
+            .toList();
     }
 }

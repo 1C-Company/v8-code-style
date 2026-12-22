@@ -14,8 +14,6 @@ package com.e1c.v8codestyle.form.check;
 
 import static com._1c.g5.v8.dt.form.model.FormPackage.Literals.FORM;
 import static com._1c.g5.v8.dt.form.model.FormPackage.Literals.FORM_PICTURE;
-import static com._1c.g5.v8.dt.mcore.McorePackage.Literals.PICTURE_DEF__GLYPH;
-import static com._1c.g5.v8.dt.mcore.McorePackage.Literals.PICTURE_DEF__TRANSPARENT_PIXEL;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.ecore.EObject;
@@ -59,8 +57,7 @@ public final class FormItemPictureFromFileCheck
             .extension(new StandardCheckExtension(517, getCheckId(), CorePlugin.PLUGIN_ID))
             .extension(new SkipBaseFormExtension())
             .topObject(FORM)
-            .containment(FORM_PICTURE)
-            .features(PICTURE_DEF__GLYPH, PICTURE_DEF__TRANSPARENT_PIXEL);
+            .containment(FORM_PICTURE);
     }
 
     @Override
