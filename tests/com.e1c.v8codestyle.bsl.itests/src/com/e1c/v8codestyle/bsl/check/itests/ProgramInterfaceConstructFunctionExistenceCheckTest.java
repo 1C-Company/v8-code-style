@@ -150,4 +150,64 @@ public class ProgramInterfaceConstructFunctionExistenceCheckTest
 
         assertEquals(Integer.valueOf(1), marker.getExtraInfo().get(StandardExtraInfo.TEXT_LINE));
     }
+
+    /**
+     * Test error: structure is created only locally, function returns number.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testLocalStructReturnNumber() throws Exception
+    {
+        updateModule(FOLDER_RESOURCE + "program-interface-local-struct-return-number.bsl");
+
+        List<Marker> markers = getModuleMarkers();
+
+        assertEquals(1, markers.size());
+        assertEquals(Integer.valueOf(1), markers.get(0).getExtraInfo().get(StandardExtraInfo.TEXT_LINE));
+    }
+
+    /**
+     * Test no error: structure is returned via variable.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testReturnStructViaVariable() throws Exception
+    {
+        updateModule(FOLDER_RESOURCE + "program-interface-function-return-struct-variable.bsl");
+
+        List<Marker> markers = getModuleMarkers();
+        assertEquals(0, markers.size());
+    }
+
+    /**
+     * Test no error: structure is returned from another function.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testReturnStructFromCall() throws Exception
+    {
+        updateModule(FOLDER_RESOURCE + "program-interface-function-return-struct-from-call.bsl");
+
+        List<Marker> markers = getModuleMarkers();
+        assertEquals(0, markers.size());
+    }
+
+    /**
+     * Test error: structure is declared in doc comment only, function returns number.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testDocCommentStructReturnNumber() throws Exception
+    {
+        updateModule(FOLDER_RESOURCE + "program-interface-doc-comment-struct-return-number.bsl");
+
+        List<Marker> markers = getModuleMarkers();
+
+        assertEquals(1, markers.size());
+        assertEquals(Integer.valueOf(1), markers.get(0).getExtraInfo().get(StandardExtraInfo.TEXT_LINE));
+    }
 }
