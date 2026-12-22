@@ -20,18 +20,14 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.EcoreUtil2;
 
-import com._1c.g5.v8.dt.bsl.model.FeatureAccess;
 import com._1c.g5.v8.dt.bsl.model.Function;
 import com._1c.g5.v8.dt.bsl.model.Module;
-import com._1c.g5.v8.dt.bsl.model.OperatorStyleCreator;
 import com._1c.g5.v8.dt.bsl.model.PreprocessorItem;
 import com._1c.g5.v8.dt.bsl.model.RegionPreprocessor;
-import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
 import com._1c.g5.v8.dt.bsl.model.util.BslUtil;
 import com._1c.g5.v8.dt.bsl.resource.TypesComputer;
 import com._1c.g5.v8.dt.mcore.Environmental;
@@ -156,45 +152,13 @@ public class ProgramInterfaceConstructFunctionExistenceCheck
         return item != null && EcoreUtil.isAncestor(item, object);
     }
 
-    /**
-     * Checks if is construct function.
-     * if return type contains in CHECKED_RETURN_TYPES
-     * 
-     * @param function the function
-     * @return true, if is construct function
-     */
     private boolean isConstructFunction(Function function)
     {
-        TreeIterator<EObject> iterator = EcoreUtil.getAllContents(function, true);
+        Environmental environmental = EcoreUtil2.getContainerOfType(function, Environmental.class);
+        Environments environments = environmental != null ? environmental.environments() : null;
 
-        while (iterator.hasNext())
-        {
-            EObject element = iterator.next();
-
-            if (element instanceof ReturnStatement returnStatement)
-            {
-                if (returnStatement.getExpression() instanceof OperatorStyleCreator operatorStyleCreator
-                    && operatorStyleCreator.getType() != null
-                    && CHECKED_RETURN_TYPES.contains(operatorStyleCreator.getType().getName()))
-                {
-                    return true;
-                }
-
-                if (returnStatement.getExpression() instanceof FeatureAccess featureAccess)
-                {
-                    Environmental environmental = EcoreUtil2.getContainerOfType(featureAccess, Environmental.class);
-                    Environments environments = environmental != null ? environmental.environments() : null;
-
-                    if (environments != null && typesComputer.compute(featureAccess, environments)
-                        .stream()
-                        .anyMatch(type -> type.getName() != null && CHECKED_RETURN_TYPES.contains(type.getName())))
-                    {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+        return environments != null && typesComputer.compute(function, environments)
+            .stream()
+            .anyMatch(type -> type.getName() != null && CHECKED_RETURN_TYPES.contains(type.getName()));
     }
 }
