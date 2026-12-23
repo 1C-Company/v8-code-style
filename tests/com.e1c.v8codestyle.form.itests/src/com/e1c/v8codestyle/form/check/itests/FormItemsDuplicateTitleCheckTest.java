@@ -47,6 +47,9 @@ public class FormItemsDuplicateTitleCheckTest
     private static final String FQN_COLUMN_GROUP_NOT_IN_HEADER_FORM =
         "Catalog.Products.Form.ColumnGroupNotInHeaderForm.Form";
     private static final String FQN_COLUMN_GROUP_INVISIBLE_FORM = "Catalog.Products.Form.ColumnGroupInvisibleForm.Form";
+    private static final String FQN_NESTED_INVISIBLE_FORM = "Catalog.Products.Form.NestedInvisibleForm.Form";
+    private static final String FQN_INVISIBLE_FIELD_CONTEXT_MENU_FORM =
+        "Catalog.Products.Form.InvisibleFieldContextMenuForm.Form";
 
     /**
      * Test error.
@@ -210,6 +213,32 @@ public class FormItemsDuplicateTitleCheckTest
     public void testColumnGroupInvisible() throws Exception
     {
         List<Marker> markers = getFormNestedMarkersByFQN(FQN_COLUMN_GROUP_INVISIBLE_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test invisible nested.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testNestedInvisibleForm() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_NESTED_INVISIBLE_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test context menu of invisible field is not checked.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testInvisibleFieldContextMenu() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_INVISIBLE_FIELD_CONTEXT_MENU_FORM);
         assertTrue(markers.isEmpty());
     }
 

@@ -121,4 +121,76 @@
     <usePurposes>PersonalComputer</usePurposes>
     <usePurposes>MobileDevice</usePurposes>
   </forms>
+    <forms uuid="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa">
+    <name>InvisibleGroupsForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Invisible groups form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb">
+    <name>MixedVisibilityForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Mixed visibility form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="cccccccc-cccc-cccc-cccc-cccccccccccc">
+    <name>ColumnGroupForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Column group form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="dddddddd-dddd-dddd-dddd-dddddddddddd">
+    <name>ColumnGroupNotInHeaderForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Column group not in header form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee">
+    <name>ColumnGroupInvisibleForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Column group invisible form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="ffffffff-ffff-ffff-ffff-ffffffffffff">
+    <name>InvisibleButtonsForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Invisible buttons form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="10101010-1010-1010-1010-101010101010">
+    <name>NestedInvisibleForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Nested invisible form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="20202020-2020-2020-2020-202020202020">
+    <name>InvisibleFieldContextMenuForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Invisible field context menu form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
 </mdclass:Catalog>

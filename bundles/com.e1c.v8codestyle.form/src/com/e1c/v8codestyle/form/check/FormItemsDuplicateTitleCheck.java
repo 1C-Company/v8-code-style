@@ -91,9 +91,7 @@ public class FormItemsDuplicateTitleCheck
     private void parseFormItems(List<FormItem> items, ResultAcceptor resultAcceptor, IProgressMonitor monitor)
     {
         if (items == null || monitor.isCanceled())
-        {
             return;
-        }
 
         // key - language, value - titles
         Map<String, Set<String>> buttonTitles = new HashMap<>();
@@ -102,24 +100,45 @@ public class FormItemsDuplicateTitleCheck
         for (FormItem item : items)
         {
             if (monitor.isCanceled())
-            {
                 return;
-            }
 
-            if (item instanceof Button button && button.isVisible()
-                && isDuplicateAndRemember(button.getTitle(), buttonTitles))
+            boolean visible = isItemVisible(item);
+
+            if (item instanceof Button button && visible && isDuplicateAndRemember(button.getTitle(), buttonTitles))
             {
                 resultAcceptor.addIssue(Messages.FormItemsDuplicateTitleCheck_ButtonIssue, button, TITLED__TITLE);
             }
-            else if (item instanceof FormGroup group && isVisible(group)
+            else if (item instanceof FormGroup group && visible
                 && isDuplicateAndRemember(group.getTitle(), groupTitles))
             {
                 resultAcceptor.addIssue(Messages.FormItemsDuplicateTitleCheck_GroupIssue, group, TITLED__TITLE);
             }
 
-            // if is container -> recursion
-            getContainer(item).ifPresent(value -> parseFormItems(value.getItems(), resultAcceptor, monitor));
+            // invisible container (group or field) hides its children
+            if (visible)
+            {
+                getContainer(item)
+                    .ifPresent(container -> parseFormItems(container.getItems(), resultAcceptor, monitor));
+            }
         }
+    }
+
+    private boolean isItemVisible(FormItem item)
+    {
+        if (item instanceof FormGroup group)
+        {
+            return isVisible(group);
+        }
+        if (item instanceof FormField field)
+        {
+            return field.isVisible();
+        }
+        if (item instanceof Button button)
+        {
+            return button.isVisible();
+        }
+
+        return true;
     }
 
     private boolean isDuplicateAndRemember(EMap<String, String> title, Map<String, Set<String>> titles)
