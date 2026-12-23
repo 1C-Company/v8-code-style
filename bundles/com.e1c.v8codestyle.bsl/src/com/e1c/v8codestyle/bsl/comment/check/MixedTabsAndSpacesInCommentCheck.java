@@ -69,6 +69,7 @@ public class MixedTabsAndSpacesInCommentCheck
             .severity(IssueSeverity.MINOR)
             .issueType(IssueType.CODE_STYLE)
             .extension(new CommonSenseCheckExtension(getCheckId(), BslPlugin.PLUGIN_ID))
+            .disable()
             .delegate(BslDocumentationComment.class);
     }
 
