@@ -29,6 +29,7 @@ import org.eclipse.emf.common.util.EMap;
 
 import com._1c.g5.v8.dt.common.StringUtils;
 import com._1c.g5.v8.dt.form.model.Button;
+import com._1c.g5.v8.dt.form.model.ColumnGroupExtInfo;
 import com._1c.g5.v8.dt.form.model.Form;
 import com._1c.g5.v8.dt.form.model.FormField;
 import com._1c.g5.v8.dt.form.model.FormGroup;
@@ -105,11 +106,13 @@ public class FormItemsDuplicateTitleCheck
                 return;
             }
 
-            if (item instanceof Button button && isDuplicateAndRemember(button.getTitle(), buttonTitles))
+            if (item instanceof Button button && button.isVisible()
+                && isDuplicateAndRemember(button.getTitle(), buttonTitles))
             {
                 resultAcceptor.addIssue(Messages.FormItemsDuplicateTitleCheck_ButtonIssue, button, TITLED__TITLE);
             }
-            else if (item instanceof FormGroup group && isDuplicateAndRemember(group.getTitle(), groupTitles))
+            else if (item instanceof FormGroup group && isVisible(group)
+                && isDuplicateAndRemember(group.getTitle(), groupTitles))
             {
                 resultAcceptor.addIssue(Messages.FormItemsDuplicateTitleCheck_GroupIssue, group, TITLED__TITLE);
             }
@@ -119,13 +122,6 @@ public class FormItemsDuplicateTitleCheck
         }
     }
 
-    /**
-     * Checks if is duplicate title and add new value
-     *
-     * @param title the title
-     * @param titles the titles
-     * @return true, if is duplicate title
-     */
     private boolean isDuplicateAndRemember(EMap<String, String> title, Map<String, Set<String>> titles)
     {
         if (title == null || title.isEmpty())
@@ -158,11 +154,16 @@ public class FormItemsDuplicateTitleCheck
         }
         else if (item instanceof FormField ff && ff.getContextMenu() instanceof FormItemContainer container)
         {
-
             return Optional.of(container);
         }
 
         return Optional.empty();
+    }
+
+    private boolean isVisible(FormGroup group)
+    {
+        return group.isVisible()
+            && (group.getExtInfo() instanceof ColumnGroupExtInfo extInfo ? extInfo.isShowInHeader() : true);
     }
 
     private static final class TitleChangeExtension
@@ -172,8 +173,7 @@ public class FormItemsDuplicateTitleCheck
         @Override
         public void configureContextCollector(ICheckDefinition definition)
         {
-            @SuppressWarnings("unused")
-            OnModelFeatureChangeContextCollector collector = (object, feature, bmEvent, contextSession) -> {
+            OnModelFeatureChangeContextCollector collector = (object, feature, _, contextSession) -> {
                 if (TITLED__TITLE.equals(feature))
                 {
                     contextSession.addModelCheck(object.bmGetTopObject());

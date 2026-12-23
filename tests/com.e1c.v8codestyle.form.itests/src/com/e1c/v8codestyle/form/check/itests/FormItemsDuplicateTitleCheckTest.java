@@ -40,6 +40,14 @@ public class FormItemsDuplicateTitleCheckTest
     private static final String FQN_SAME_GROUP_FORM = "Catalog.Products.Form.SameGroupForm.Form";
     private static final String FQN_CONTEXT_MENU_FORM = "Catalog.Products.Form.ContextMenuForm.Form";
 
+    private static final String FQN_INVISIBLE_GROUPS_FORM = "Catalog.Products.Form.InvisibleGroupsForm.Form";
+    private static final String FQN_MIXED_VISIBILITY_FORM = "Catalog.Products.Form.MixedVisibilityForm.Form";
+    private static final String FQN_COLUMN_GROUP_FORM = "Catalog.Products.Form.ColumnGroupForm.Form";
+    private static final String FQN_INVISIBLE_BUTTONS_FORM = "Catalog.Products.Form.InvisibleButtonsForm.Form";
+    private static final String FQN_COLUMN_GROUP_NOT_IN_HEADER_FORM =
+        "Catalog.Products.Form.ColumnGroupNotInHeaderForm.Form";
+    private static final String FQN_COLUMN_GROUP_INVISIBLE_FORM = "Catalog.Products.Form.ColumnGroupInvisibleForm.Form";
+
     /**
      * Test error.
      * Test same titles.
@@ -91,6 +99,30 @@ public class FormItemsDuplicateTitleCheckTest
     }
 
     /**
+     * Test mixed visibility.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testMixedVisibility() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_MIXED_VISIBILITY_FORM);
+        assertEquals(1, markers.size());
+    }
+
+    /**
+     * Test invisible column group shown in header is still checked.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testColumnGroupShownInHeader() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_COLUMN_GROUP_FORM);
+        assertEquals(1, markers.size());
+    }
+
+    /**
      * Test no error.
      * Test no duplicates.
      *
@@ -126,6 +158,58 @@ public class FormItemsDuplicateTitleCheckTest
     public void testDifferentGroups() throws Exception
     {
         List<Marker> markers = getFormNestedMarkersByFQN(FQN_DIFFERENT_GROUPS_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test same titles of invisible groups.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testInvisibleGroups() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_INVISIBLE_GROUPS_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test same titles of invisible buttons.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testInvisibleButtons() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_INVISIBLE_BUTTONS_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test visible column group without title in header.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testColumnGroupNotInHeader() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_COLUMN_GROUP_NOT_IN_HEADER_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test invisible column group shown in header.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testColumnGroupInvisible() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_COLUMN_GROUP_INVISIBLE_FORM);
         assertTrue(markers.isEmpty());
     }
 
