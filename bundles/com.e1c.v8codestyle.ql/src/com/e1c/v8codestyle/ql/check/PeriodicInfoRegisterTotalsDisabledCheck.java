@@ -16,7 +16,6 @@ package com.e1c.v8codestyle.ql.check;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.common.util.TreeIterator;
@@ -24,15 +23,11 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.nodemodel.INode;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 
-import com._1c.g5.v8.dt.core.platform.IConfigurationProvider;
 import com._1c.g5.v8.dt.metadata.dbview.DbViewElement;
-import com._1c.g5.v8.dt.metadata.dbview.DbViewFieldDef;
 import com._1c.g5.v8.dt.metadata.dbview.DbViewSelectDef;
 import com._1c.g5.v8.dt.metadata.mdclass.CommonAttribute;
 import com._1c.g5.v8.dt.metadata.mdclass.CommonAttributeSeparatedDataUse;
-import com._1c.g5.v8.dt.metadata.mdclass.Configuration;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegister;
-import com._1c.g5.v8.dt.metadata.mdclass.InformationRegisterAttribute;
 import com._1c.g5.v8.dt.metadata.mdclass.InformationRegisterDimension;
 import com._1c.g5.v8.dt.ql.model.AbstractQuerySchemaTable;
 import com._1c.g5.v8.dt.ql.model.CommonExpression;
@@ -40,7 +35,7 @@ import com._1c.g5.v8.dt.ql.model.EmptyExpression;
 import com._1c.g5.v8.dt.ql.model.QlPackage;
 import com._1c.g5.v8.dt.ql.model.QuerySchemaTable;
 import com._1c.g5.v8.dt.ql.model.QuerySchemaTableParameter;
-import com._1c.g5.v8.dt.ql.typesystem.services.IDynamicDbViewFieldComputer;
+import com._1c.g5.v8.dt.ql.typesystem.IDynamicDbViewFieldComputer;
 import com.e1c.g5.v8.dt.check.CheckComplexity;
 import com.e1c.g5.v8.dt.check.ICheckParameters;
 import com.e1c.g5.v8.dt.check.settings.IssueSeverity;
@@ -68,15 +63,12 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
     private static final String DEFAULT_PARAMETERS = ""; //$NON-NLS-1$
 
     private final IDynamicDbViewFieldComputer dynamicDbViewFieldComputer;
-    private final IConfigurationProvider configurationProvider;
 
     @Inject
-    public PeriodicInfoRegisterTotalsDisabledCheck(IDynamicDbViewFieldComputer dynamicDbViewFieldComputer,
-        IConfigurationProvider configurationProvider)
+    public PeriodicInfoRegisterTotalsDisabledCheck(IDynamicDbViewFieldComputer dynamicDbViewFieldComputer)
     {
         super();
         this.dynamicDbViewFieldComputer = dynamicDbViewFieldComputer;
-        this.configurationProvider = configurationProvider;
     }
 
     @Override
@@ -162,19 +154,16 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
 
         for (EObject mdObject : mdObjects)
         {
+            if (mdObject instanceof CommonAttribute commonAttribute && commonAttribute
+                .getSeparatedDataUse() == CommonAttributeSeparatedDataUse.INDEPENDENTLY_AND_SIMULTANEOUSLY)
+                continue;
+
             if (!mdObject.eContainer().equals(informationRegister))
                 return false;
 
             if (mdObject instanceof InformationRegisterDimension)
                 continue;
 
-            if (mdObject instanceof InformationRegisterAttribute registerAttribute)
-            {
-                Optional<CommonAttribute> commonAttribute = getCommonAttribute(registerAttribute);
-                if (commonAttribute.isPresent() && commonAttribute.get()
-                    .getSeparatedDataUse() == CommonAttributeSeparatedDataUse.INDEPENDENTLY_AND_SIMULTANEOUSLY)
-                    continue;
-            }
             return false;
         }
 
@@ -195,12 +184,8 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
 
     private List<EObject> getMdObjectsFromFilter(QuerySchemaTableParameter filter)
     {
-        if (filter == null || filter.getExpression() == null)
-        {
-            return List.of();
-        }
-
         List<EObject> objects = new ArrayList<>();
+
         for (TreeIterator<EObject> it = filter.getExpression().eAllContents(); it.hasNext();)
         {
             EObject child = it.next();
@@ -209,34 +194,13 @@ public class PeriodicInfoRegisterTotalsDisabledCheck
 
             if (child instanceof CommonExpression expression)
             {
-                if (expression.getComputeDbView() instanceof DbViewElement dbViewElement
-                    && dbViewElement.getMdObject() != null)
+                DbViewElement dbViewElement = dynamicDbViewFieldComputer.computeDbView(expression);
+                if (dbViewElement != null && dbViewElement.getMdObject() != null)
                 {
                     objects.add(dbViewElement.getMdObject());
-                }
-                else if (expression.getItemDbView() instanceof DbViewFieldDef dbViewFieldDef
-                    && dbViewFieldDef.getMdObject() != null)
-                {
-                    objects.add(dbViewFieldDef.getMdObject());
                 }
             }
         }
         return objects;
-    }
-
-    private Optional<CommonAttribute> getCommonAttribute(InformationRegisterAttribute registerAttribute)
-    {
-        Configuration configuration = configurationProvider.getConfiguration(registerAttribute);
-
-        for (CommonAttribute attribute : configuration.getCommonAttributes())
-        {
-            String name = attribute.getName();
-            if (name != null && name.equalsIgnoreCase(registerAttribute.getName()))
-            {
-                return Optional.of(attribute);
-            }
-        }
-
-        return Optional.empty();
     }
 }

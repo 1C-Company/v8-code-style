@@ -9,7 +9,7 @@ In a query using SliceLast/SliceFirst on periodic registers, it is recommended t
 
 In ItemPrices, "Enable totals: slice last" is disabled
 
-```bsl
+```ql
 SELECT * FROM InformationRegister.ItemPrices.SliceLast(, Dimension = &Dimension)
 
 SELECT 
