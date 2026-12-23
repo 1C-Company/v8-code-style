@@ -196,18 +196,17 @@ public class ProgramInterfaceConstructFunctionExistenceCheckTest
     }
 
     /**
-     * Test error: structure is declared in doc comment only, function returns number.
+     * Test no error: return type is declared in the documentation comment.
      *
      * @throws Exception the exception
      */
     @Test
-    public void testDocCommentStructReturnNumber() throws Exception
+    public void testReturnStructDeclaredInDocComment() throws Exception
     {
-        updateModule(FOLDER_RESOURCE + "program-interface-doc-comment-struct-return-number.bsl");
+        updateModule(FOLDER_RESOURCE + "program-interface-doc-comment-struct-return.bsl");
 
         List<Marker> markers = getModuleMarkers();
-
-        assertEquals(1, markers.size());
-        assertEquals(Integer.valueOf(1), markers.get(0).getExtraInfo().get(StandardExtraInfo.TEXT_LINE));
+        assertEquals(0, markers.size());
     }
+
 }
