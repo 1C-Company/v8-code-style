@@ -239,6 +239,12 @@ final class Messages
 
     public static String ExtensionMethodPrefixCheck_Title;
 
+    public static String LocalizationFormNstrCheck_Title;
+
+    public static String LocalizationFormNstrCheck_Description;
+
+    public static String LocalizationFormNstrCheck_Issue;
+
     public static String EmptyQueryResultCheck_Title;
 
     public static String EmptyQueryResultCheck_Description;
@@ -326,6 +332,14 @@ final class Messages
     public static String ModuleStructureVariablesInRegionCheck_Issue__0;
 
     public static String ModuleStructureVariablesInRegionCheck_Title;
+
+    public static String MoneyStringLocalizationCheck_Description;
+
+    public static String MoneyStringLocalizationCheck_Issue;
+
+    public static String MoneyStringLocalizationCheck_Title;
+
+    public static String MoneyStringLocalizationCheck_Parameter;
 
     public static String PasswordStorageSecureCheck_Title;
 
@@ -611,11 +625,16 @@ final class Messages
     public static String NotifyCallAfterObjectChange_Title;
     public static String NotifyCallAfterObjectChange_Description;
     public static String NotifyCallAfterObjectChange_Issue;
+  
+    public static String ScheduledJobMissingInitializationCheck_Title;
+    public static String ScheduledJobMissingInitializationCheck_Description;
+    public static String ScheduledJobMissingInitializationCheck_Issue;
+    public static String ScheduledJobMissingInitializationCheck_ParameterTitle;
 
     public static String StringConcatenationInLoopCheck_Title;
     public static String StringConcatenationInLoopCheck_Description;
     public static String StringConcatenationInLoopCheck_Issue;
-
+    
     static
     {
         // initialize resource bundle
