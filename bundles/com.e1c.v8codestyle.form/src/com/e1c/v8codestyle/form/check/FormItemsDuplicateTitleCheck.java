@@ -26,6 +26,8 @@ import java.util.Set;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.common.util.EMap;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import com._1c.g5.v8.dt.common.StringUtils;
 import com._1c.g5.v8.dt.form.model.Button;
@@ -108,7 +110,8 @@ public class FormItemsDuplicateTitleCheck
             {
                 resultAcceptor.addIssue(Messages.FormItemsDuplicateTitleCheck_ButtonIssue, button, TITLED__TITLE);
             }
-            else if (item instanceof FormGroup group && visible
+
+            if (item instanceof FormGroup group && visible && isTitleShown(group)
                 && isDuplicateAndRemember(group.getTitle(), groupTitles))
             {
                 resultAcceptor.addIssue(Messages.FormItemsDuplicateTitleCheck_GroupIssue, group, TITLED__TITLE);
@@ -183,6 +186,18 @@ public class FormItemsDuplicateTitleCheck
     {
         return group.isVisible()
             && (group.getExtInfo() instanceof ColumnGroupExtInfo extInfo ? extInfo.isShowInHeader() : true);
+    }
+
+    private boolean isTitleShown(FormGroup group)
+    {
+        EObject extInfo = group.getExtInfo();
+        if (extInfo == null)
+        {
+            return true;
+        }
+
+        EStructuralFeature feature = extInfo.eClass().getEStructuralFeature("showTitle"); //$NON-NLS-1$
+        return feature == null || Boolean.TRUE.equals(extInfo.eGet(feature));
     }
 
     private static final class TitleChangeExtension

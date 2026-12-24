@@ -20,6 +20,7 @@
     <type>ColumnGroup</type>
     <extInfo xsi:type="form:ColumnGroupExtInfo">
       <showInHeader>true</showInHeader>
+      <showTitle>true</showTitle>
     </extInfo>
   </items>
   <items xsi:type="form:FormGroup">
@@ -42,6 +43,7 @@
     <type>ColumnGroup</type>
     <extInfo xsi:type="form:ColumnGroupExtInfo">
       <showInHeader>true</showInHeader>
+      <showTitle>true</showTitle>
     </extInfo>
   </items>
   <autoCommandBar>

@@ -50,6 +50,7 @@ public class FormItemsDuplicateTitleCheckTest
     private static final String FQN_NESTED_INVISIBLE_FORM = "Catalog.Products.Form.NestedInvisibleForm.Form";
     private static final String FQN_INVISIBLE_FIELD_CONTEXT_MENU_FORM =
         "Catalog.Products.Form.InvisibleFieldContextMenuForm.Form";
+    private static final String FQN_TITLES_NOT_SHOWN_FORM = "Catalog.Products.Form.TitlesNotShownForm.Form";
 
     /**
      * Test error.
@@ -239,6 +240,19 @@ public class FormItemsDuplicateTitleCheckTest
     public void testInvisibleFieldContextMenu() throws Exception
     {
         List<Marker> markers = getFormNestedMarkersByFQN(FQN_INVISIBLE_FIELD_CONTEXT_MENU_FORM);
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
+     * Test no error.
+     * Test duplicate titles of groups with hidden titles.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testTitlesNotShown() throws Exception
+    {
+        List<Marker> markers = getFormNestedMarkersByFQN(FQN_TITLES_NOT_SHOWN_FORM);
         assertTrue(markers.isEmpty());
     }
 

@@ -193,4 +193,13 @@
     <usePurposes>PersonalComputer</usePurposes>
     <usePurposes>MobileDevice</usePurposes>
   </forms>
+    <forms uuid="30303030-3030-3030-3030-303030303030">
+    <name>TitlesNotShownForm</name>
+    <synonym>
+      <key>en</key>
+      <value>Titles not shown form</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
 </mdclass:Catalog>
