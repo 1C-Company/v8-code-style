@@ -13,8 +13,14 @@
 
 package com.e1c.v8codestyle.internal.bsl;
 
+import java.util.List;
+import java.util.Optional;
+
 import com._1c.g5.v8.dt.bsl.model.DynamicFeatureAccess;
+import com._1c.g5.v8.dt.bsl.model.FeatureAccess;
+import com._1c.g5.v8.dt.bsl.model.FeatureEntry;
 import com._1c.g5.v8.dt.bsl.model.Invocation;
+import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.StaticFeatureAccess;
 
 /**
@@ -29,7 +35,7 @@ public final class MethodAccessHelper
      * Checks if is method name matching.
      *
      * @param invocation the invocation, can be {@code null}
-     * @param methodName the method name
+     * @param methodName the method name, can be {@code null}
      * @return true, if is name matching
      */
     public static boolean matchesNames(Invocation invocation, String methodName)
@@ -47,8 +53,8 @@ public final class MethodAccessHelper
      * Checks if is method and source name matching (SourceName.MethodName()).
      *
      * @param invocation the invocation, can be {@code null}
-     * @param methodName the method name
-     * @param sourceName the source name
+     * @param methodName the method name, can be {@code null}
+     * @param sourceName the source name, can be {@code null}
      * @return true, if is name matching
      */
     public static boolean matchesNames(Invocation invocation, String methodName, String sourceName)
@@ -106,6 +112,39 @@ public final class MethodAccessHelper
             && dynamicAccess.getSource() instanceof StaticFeatureAccess staticAccess
             && matchMethodName(dynamicAccess.getName(), methodNameRu, methodNameEn)
             && matchMethodName(staticAccess.getName(), sourceNameRu, sourceNameEn);
+    }
+
+    /**
+     * Gets the method from current module by invocation.
+     *
+     * @param invocation the invocation, cannot be {@code null}
+     * @return the optional method by invocation, never be {@code null}
+     */
+    public static Optional<Method> getMethodByInvocation(Invocation invocation)
+    {
+        return getFeatureEntries(invocation).stream()
+            .map(FeatureEntry::getFeature)
+            .filter(Method.class::isInstance)
+            .map(Method.class::cast)
+            .findFirst();
+    }
+
+    /**
+     * Gets the feature entries.
+     *
+     * @param invocation the invocation, cannot be {@code null}
+     * @return the feature entries, never be {@code null}
+     */
+    public static List<FeatureEntry> getFeatureEntries(Invocation invocation)
+    {
+        FeatureAccess methodAccess = invocation.getMethodAccess();
+        if (methodAccess == null)
+        {
+            return List.of();
+        }
+
+        return methodAccess instanceof StaticFeatureAccess sfa ? sfa.getFeatureEntries()
+            : methodAccess instanceof DynamicFeatureAccess dfa ? dfa.getFeatureEntries() : List.of();
     }
 
     private static boolean matchMethodName(String name, String methodNameRu, String methodNameEn)

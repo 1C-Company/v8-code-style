@@ -625,12 +625,16 @@ final class Messages
     public static String NotifyCallAfterObjectChange_Title;
     public static String NotifyCallAfterObjectChange_Description;
     public static String NotifyCallAfterObjectChange_Issue;
-
+  
     public static String ScheduledJobMissingInitializationCheck_Title;
     public static String ScheduledJobMissingInitializationCheck_Description;
     public static String ScheduledJobMissingInitializationCheck_Issue;
     public static String ScheduledJobMissingInitializationCheck_ParameterTitle;
 
+    public static String StringConcatenationInLoopCheck_Title;
+    public static String StringConcatenationInLoopCheck_Description;
+    public static String StringConcatenationInLoopCheck_Issue;
+    
     static
     {
         // initialize resource bundle
