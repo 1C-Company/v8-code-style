@@ -129,7 +129,7 @@ public class NotifyCallAfterObjectChangeCheck
 
         return statement instanceof SimpleStatement simpleStatement // if simple
             && simpleStatement.getLeft() instanceof Invocation invocation // if methodCall
-            && MethodAccessHelper.isNameMatching(invocation, NOTIFY_METHOD_NAME_RU, NOTIFY_METHOD_NAME);
+            && MethodAccessHelper.matchesInterlanguageNames(invocation, NOTIFY_METHOD_NAME_RU, NOTIFY_METHOD_NAME);
     }
 
     private boolean isMethodExecutedOnClient(Method method)

@@ -135,7 +135,7 @@ public class NotifyCallInAfterWriteEventCheck
 
         for (Invocation invocation : invocations)
         {
-            if (MethodAccessHelper.isNameMatching(invocation, NOTIFY_METHOD_NAME_RU, NOTIFY_METHOD_NAME))
+            if (MethodAccessHelper.matchesInterlanguageNames(invocation, NOTIFY_METHOD_NAME_RU, NOTIFY_METHOD_NAME))
             {
                 return true;
             }

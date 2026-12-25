@@ -35,7 +35,7 @@ public final class MethodAccessHelper
      * Checks if is method name matching.
      *
      * @param invocation the invocation, can be {@code null}
-     * @param methodName the method name
+     * @param methodName the method name, can be {@code null}
      * @return true, if is name matching
      */
     public static boolean matchesNames(Invocation invocation, String methodName)
@@ -53,8 +53,8 @@ public final class MethodAccessHelper
      * Checks if is method and source name matching (SourceName.MethodName()).
      *
      * @param invocation the invocation, can be {@code null}
-     * @param methodName the method name
-     * @param sourceName the source name
+     * @param methodName the method name, can be {@code null}
+     * @param sourceName the source name, can be {@code null}
      * @return true, if is name matching
      */
     public static boolean matchesNames(Invocation invocation, String methodName, String sourceName)
