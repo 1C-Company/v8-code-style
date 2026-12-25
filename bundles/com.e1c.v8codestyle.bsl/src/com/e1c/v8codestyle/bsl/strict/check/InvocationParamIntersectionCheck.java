@@ -239,8 +239,7 @@ public class InvocationParamIntersectionCheck
 
             Expression param = inv.getParams().get(i);
             List<TypeItem> sorceTypes = computeTypes(param, actualEnvs);
-            boolean isUndefined = param == null || param instanceof UndefinedLiteral || param instanceof EmptyExpression
-                || isUndefinedType(sorceTypes);
+            boolean isUndefined = param == null || isUndefinedParam(param, sorceTypes);
 
             Collection<TypeItem> targetTypes =
                 getDefaultTargetOrCollectionItemTypes(method, collectionItemTypes, parameterNumbers, isMap, i, inv);
@@ -405,6 +404,11 @@ public class InvocationParamIntersectionCheck
         return targetTypes;
     }
 
+    private boolean isUndefinedParam(Expression param, List<TypeItem> sourceTypes)
+    {
+        return param instanceof EmptyExpression || param instanceof UndefinedLiteral || isUndefinedType(sourceTypes);
+    }
+
     private boolean isUndefinedType(List<TypeItem> types)
     {
         if (types.size() == 1)
@@ -475,7 +479,12 @@ public class InvocationParamIntersectionCheck
 
             Expression param = inv.getParams().get(i);
 
-            Collection<TypeItem> sorceTypes = computeTypes(param, actualEnvs);
+            List<TypeItem> sorceTypes = computeTypes(param, actualEnvs);
+
+            if (formalParam.getDefaultValue() != null && isUndefinedParam(param, sorceTypes))
+            {
+                continue;
+            }
 
             if (!intersectTypeItem(targetTypes, sorceTypes, inv))
             {
