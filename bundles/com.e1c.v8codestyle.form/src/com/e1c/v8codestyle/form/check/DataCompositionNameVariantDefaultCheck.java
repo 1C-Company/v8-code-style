@@ -87,6 +87,7 @@ public class DataCompositionNameVariantDefaultCheck
         {
             return;
         }
+
         for (SettingsVariant settingsVariant : variants)
         {
             String name = settingsVariant.getName();
