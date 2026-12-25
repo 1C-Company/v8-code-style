@@ -81,7 +81,7 @@ public abstract class AbstractInlineSingleModuleTestBase
     /**
      * Assert markers equal.
      *
-     * @param errorLines the error lines
+     * @param errorLines the error lines, cannot be {@code null}
      */
     protected void assertMarkersEqual(List<Integer> errorLines)
     {
@@ -134,7 +134,7 @@ public abstract class AbstractInlineSingleModuleTestBase
     /**
      * Gets the marker lines.
      *
-     * @return the marker lines
+     * @return the marker lines, never be {@code null}
      */
     protected List<Integer> getMarkerLines()
     {
