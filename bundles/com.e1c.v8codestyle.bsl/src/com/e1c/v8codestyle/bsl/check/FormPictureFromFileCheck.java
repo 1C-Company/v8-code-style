@@ -16,24 +16,31 @@ import static com._1c.g5.v8.dt.bsl.model.BslPackage.Literals.FUNCTION_STYLE_CREA
 import static com._1c.g5.v8.dt.bsl.model.BslPackage.Literals.OPERATOR_STYLE_CREATOR;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.xtext.EcoreUtil2;
 
 import com._1c.g5.v8.dt.bsl.model.DynamicFeatureAccess;
+import com._1c.g5.v8.dt.bsl.model.FeatureAccess;
 import com._1c.g5.v8.dt.bsl.model.FeatureEntry;
 import com._1c.g5.v8.dt.bsl.model.FunctionStyleCreator;
+import com._1c.g5.v8.dt.bsl.model.Module;
 import com._1c.g5.v8.dt.bsl.model.ModuleType;
 import com._1c.g5.v8.dt.bsl.model.OperatorStyleCreator;
 import com._1c.g5.v8.dt.bsl.model.SimpleStatement;
 import com._1c.g5.v8.dt.bsl.model.StaticFeatureAccess;
 import com._1c.g5.v8.dt.bsl.model.StringLiteral;
-import com._1c.g5.v8.dt.form.model.Button;
-import com._1c.g5.v8.dt.form.model.FormGroup;
+import com._1c.g5.v8.dt.bsl.resource.DynamicFeatureAccessComputer;
+import com._1c.g5.v8.dt.bsl.resource.TypesComputer;
+import com._1c.g5.v8.dt.form.model.FormPackage;
 import com._1c.g5.v8.dt.mcore.DerivedProperty;
 import com._1c.g5.v8.dt.mcore.Type;
+import com._1c.g5.v8.dt.mcore.TypeItem;
+import com._1c.g5.v8.dt.mcore.util.Environments;
 import com._1c.g5.v8.dt.mcore.util.McoreUtil;
 import com.e1c.g5.v8.dt.check.CheckComplexity;
 import com.e1c.g5.v8.dt.check.ICheckParameters;
@@ -42,6 +49,7 @@ import com.e1c.g5.v8.dt.check.settings.IssueSeverity;
 import com.e1c.g5.v8.dt.check.settings.IssueType;
 import com.e1c.v8codestyle.check.StandardCheckExtension;
 import com.e1c.v8codestyle.internal.bsl.BslPlugin;
+import com.google.inject.Inject;
 
 /**
  * Checks that a form module does not create pictures from a file, binary data or a stream (standard 517):
@@ -60,9 +68,7 @@ public final class FormPictureFromFileCheck
 
     private static final Set<String> PICTURE_TYPE_LITERALS;
 
-    private static final Set<String> TARGET_PROPERTIES;
-
-    private static final Set<String> ITEMS_ROOTS;
+    private static final Set<String> PICTURE_PROPERTIES;
 
     private static final Set<String> COMMANDS_ROOTS;
 
@@ -75,18 +81,26 @@ public final class FormPictureFromFileCheck
 
         Set<String> properties = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         properties.add("Картинка"); //$NON-NLS-1$
-        properties.add("Picture"); //$NON-NLS-1$
-        TARGET_PROPERTIES = Collections.unmodifiableSet(properties);
-
-        Set<String> items = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        items.add("Элементы"); //$NON-NLS-1$
-        items.add("Items"); //$NON-NLS-1$
-        ITEMS_ROOTS = Collections.unmodifiableSet(items);
+        properties.add(PICTURE_TYPE_NAME);
+        PICTURE_PROPERTIES = Collections.unmodifiableSet(properties);
 
         Set<String> commands = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         commands.add("Команды"); //$NON-NLS-1$
         commands.add("Commands"); //$NON-NLS-1$
         COMMANDS_ROOTS = Collections.unmodifiableSet(commands);
+    }
+
+    private final TypesComputer typesComputer;
+
+    private final DynamicFeatureAccessComputer dynamicFeatureAccessComputer;
+
+    @Inject
+    public FormPictureFromFileCheck(TypesComputer typesComputer,
+        DynamicFeatureAccessComputer dynamicFeatureAccessComputer)
+    {
+        super();
+        this.typesComputer = typesComputer;
+        this.dynamicFeatureAccessComputer = dynamicFeatureAccessComputer;
     }
 
     @Override
@@ -124,56 +138,73 @@ public final class FormPictureFromFileCheck
             Type type = creator.getType();
             if (type != null && !creator.getParams().isEmpty()
                 && PICTURE_TYPE_NAME.equalsIgnoreCase(McoreUtil.getTypeName(type))
-                && isAssignedToInterfaceItem(creator))
+                && isAssignedToFormPicture(creator))
             {
                 resultAceptor.addIssue(Messages.FormPictureFromFileCheck_Issue, object);
             }
         }
-        else if (object instanceof FunctionStyleCreator creator && creator.getParamsExpression() != null
-            && creator.getTypeNameExpression() instanceof StringLiteral literal && literal.lines(true).size() == 1
-            && PICTURE_TYPE_LITERALS.contains(literal.lines(true).get(0)) && isAssignedToInterfaceItem(creator))
+        else if (object instanceof FunctionStyleCreator creator && isPictureCreator(creator)
+            && isAssignedToFormPicture(creator))
         {
             resultAceptor.addIssue(Messages.FormPictureFromFileCheck_Issue, object);
         }
     }
 
-    private boolean isAssignedToInterfaceItem(EObject creator)
+    private boolean isPictureCreator(FunctionStyleCreator creator)
+    {
+        if (creator.getParamsExpression() == null
+            || !(creator.getTypeNameExpression() instanceof StringLiteral literal))
+        {
+            return false;
+        }
+        List<String> lines = literal.lines(true);
+        return lines.size() == 1 && PICTURE_TYPE_LITERALS.contains(lines.get(0));
+    }
+
+    private boolean isAssignedToFormPicture(EObject creator)
     {
         if (!(creator.eContainer() instanceof SimpleStatement statement) || statement.getRight() != creator
-            || !(statement.getLeft() instanceof DynamicFeatureAccess access) || access.getName() == null
-            || !TARGET_PROPERTIES.contains(access.getName())
-            || !(access.getSource() instanceof DynamicFeatureAccess owner))
+            || !(statement.getLeft() instanceof DynamicFeatureAccess left)
+            || !(left.getSource() instanceof FeatureAccess source))
         {
             return false;
         }
 
-        EObject source = owner;
-        while (source instanceof DynamicFeatureAccess dynamic)
-        {
-            source = dynamic.getSource();
-        }
-
-        if (!(source instanceof StaticFeatureAccess root) || root.getName() == null)
-        {
-            return false;
-        }
-
-        if (COMMANDS_ROOTS.contains(root.getName()))
+        if (isFormCommandPicture(left, source))
         {
             return true;
         }
 
-        if (ITEMS_ROOTS.contains(root.getName()))
+        Module module = EcoreUtil2.getContainerOfType(creator, Module.class);
+        if (module == null)
         {
-            for (FeatureEntry entry : owner.getFeatureEntries())
+            return false;
+        }
+        Environments environments = module.environments();
+
+        List<TypeItem> leftTypes = typesComputer.computeTypes(left, environments);
+        if (leftTypes.stream()
+            .noneMatch(type -> type instanceof Type t && PICTURE_TYPE_NAME.equals(McoreUtil.getTypeName(t))))
+        {
+            return false;
+        }
+
+        List<FeatureEntry> resolved = dynamicFeatureAccessComputer.resolveObject(source, environments);
+        for (FeatureEntry entry : resolved)
+        {
+            if (entry.getFeature() instanceof DerivedProperty property && property.getSource() != null
+                && property.getSource().eClass().getEPackage() == FormPackage.eINSTANCE)
             {
-                if (entry.getFeature() instanceof DerivedProperty property
-                    && (property.getSource() instanceof Button || property.getSource() instanceof FormGroup))
-                {
-                    return true;
-                }
+                return true;
             }
         }
         return false;
+    }
+
+    private boolean isFormCommandPicture(DynamicFeatureAccess left, FeatureAccess source)
+    {
+        return left.getName() != null && PICTURE_PROPERTIES.contains(left.getName())
+            && source instanceof DynamicFeatureAccess command && command.getSource() instanceof StaticFeatureAccess root
+            && root.getName() != null && COMMANDS_ROOTS.contains(root.getName());
     }
 }
