@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:InformationRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="5a1b0002-0001-4a01-8a01-000000000001">
+  <producedTypes>
+    <selectionType typeId="5a1b0002-1001-4a01-8a01-000000000001" valueTypeId="5a1b0001-1001-4a01-8a01-000000000002"/>
+    <listType typeId="5a1b0002-2001-4a01-8a01-000000000001" valueTypeId="5a1b0001-2001-4a01-8a01-000000000002"/>
+    <managerType typeId="5a1b0002-3001-4a01-8a01-000000000001" valueTypeId="5a1b0001-3001-4a01-8a01-000000000002"/>
+    <recordSetType typeId="5a1b0002-4001-4a01-8a01-000000000001" valueTypeId="5a1b0001-4001-4a01-8a01-000000000002"/>
+    <recordKeyType typeId="5a1b0002-5001-4a01-8a01-000000000001" valueTypeId="5a1b0001-5001-4a01-8a01-000000000002"/>
+    <recordType typeId="5a1b0002-6001-4a01-8a01-000000000001" valueTypeId="5a1b0001-6001-4a01-8a01-000000000002"/>
+    <recordManagerType typeId="5a1b0002-7001-4a01-8a01-000000000001" valueTypeId="5a1b0001-7001-4a01-8a01-000000000002"/>
+  </producedTypes>
+  <name>LastSliceDisabled</name>
+  <synonym>
+    <key>en</key>
+    <value>Last slice disabled</value>
+  </synonym>
+  <useStandardCommands>true</useStandardCommands>
+  <editType>InDialog</editType>
+  <informationRegisterPeriodicity>Second</informationRegisterPeriodicity>
+
+  <enableTotalsSliceLast>false</enableTotalsSliceLast>
+
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <resources uuid="5a1b0002-8001-4a01-8a01-000000000001">
+    <name>Amount</name>
+    <synonym>
+      <key>en</key>
+      <value>Amount</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>15</precision>
+        <scale>2</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>Use</fullTextSearch>
+    <dataHistory>Use</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </resources>
+  <dimensions uuid="5a1b0002-9001-4a01-8a01-000000000001">
+    <name>Code</name>
+    <synonym>
+      <key>en</key>
+      <value>Code</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>50</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>Use</fullTextSearch>
+    <dataHistory>Use</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </dimensions>
+  <attributes uuid="5a1b0002-a001-4a01-8a01-000000000001">
+    <name>Description</name>
+    <synonym>
+      <key>en</key>
+      <value>Description</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>50</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>Use</fullTextSearch>
+    <dataHistory>Use</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
+</mdclass:InformationRegister>
