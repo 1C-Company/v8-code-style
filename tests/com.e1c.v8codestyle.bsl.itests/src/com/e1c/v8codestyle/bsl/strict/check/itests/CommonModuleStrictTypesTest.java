@@ -573,6 +573,26 @@ public class CommonModuleStrictTypesTest
     }
 
     /**
+     * Test of {@link InvocationParamIntersectionCheck} that skipped optional parameter is not checked
+     * because it gets the default value declared in the method.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    public void testInvocationParamIntersectionCheckSkipOptionalParam() throws Exception
+    {
+
+        String checkId = "invocation-parameter-type-intersect";
+        String resouceName = "invocation-parameter-type-intersect-skip-optional-param";
+
+        Module module = updateAndGetModule(resouceName);
+
+        List<Marker> markers = getMarters(checkId, module);
+
+        assertTrue(markers.isEmpty());
+    }
+
+    /**
      * Test of {@link TypedValueAddingToUntypedCollectionCheck} that typed value is adding
      * to untyped array.
      *
