@@ -41,6 +41,9 @@ final class Messages
     public static String FormItemsSingleEventHandlerCheck_itemName_dot_eventName;
     public static String FormItemsSingleEventHandlerCheck_the_handler_is_already_assigned_to_event;
     public static String FormItemsSingleEventHandlerCheck_title;
+    public static String FormItemPictureFromFileCheck_description;
+    public static String FormItemPictureFromFileCheck_issue;
+    public static String FormItemPictureFromFileCheck_title;
     public static String FormItemVisibleSettingsByRoles_description;
     public static String FormItemVisibleSettingsByRoles_Message_template;
     public static String FormItemVisibleSettingsByRoles_Property_name_edit;
